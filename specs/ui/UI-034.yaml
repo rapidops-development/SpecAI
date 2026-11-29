@@ -8,15 +8,17 @@ statement: >-
 acceptance:
   - Each bar is labelled with its total, and lists every status it holds with its name and count.
   - Each part of a bar names its status, count and share of the total when the pointer rests on it.
-  - Deprecated and removed parts are hatched as well as coloured, so no status relies on colour alone.
+  - Deprecated parts are hatched as well as coloured, so no status relies on colour alone.
   - Choosing a requirement status in its bar opens the list of requirements with that status.
-  - The bars count every requirement and test definition in the spec tree, whatever the lists hide.
+  - The bars leave out removed requirements and removed test definitions, and the test definitions of a removed requirement.
+  - Otherwise the bars count every requirement and test definition in the spec tree, whatever the lists hide, deprecated ones included.
 components: [UI]
 related: [UI-002]
 rationale: |
   A reviewer wants to know how far review has got: how much is still proposed or draft, and how much
   is approved. Test definitions are reviewed separately from their requirements, so they get a bar
-  of their own.
+  of their own. Removed items are gone from the specification and need no review, so counting them
+  would only shrink the parts that do.
 tests:
   - id: UI-034-T1
     title: Bars split by status
@@ -37,3 +39,15 @@ tests:
     when: The user chooses Deprecated in it
     then:
       - The list of deprecated requirements is shown
+  - id: UI-034-T3
+    title: Removed items are left out
+    status: proposed
+    level: unit
+    given:
+      - A proposed requirement with a proposed and a removed test definition
+      - A removed requirement with a proposed test definition
+      - A deprecated requirement
+    when: The navigation is shown
+    then:
+      - The requirements bar lists Proposed 1 and Deprecated 1, with a total of 2
+      - The test definitions bar lists Proposed 1, with a total of 1
