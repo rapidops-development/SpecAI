@@ -20,7 +20,7 @@ const index = {
   termIndex: {},
 } as unknown as SpecIndex
 
-const show = () => render(<SpecProvider index={index}><StatusBars /></SpecProvider>)
+const show = (i: SpecIndex = index) => render(<SpecProvider index={i}><StatusBars /></SpecProvider>)
 const legend = (title: string) => within(screen.getByRole('list', { name: `${title} by status` })).getAllByRole('listitem').map((li) => li.textContent)
 
 afterEach(cleanup)
@@ -42,5 +42,20 @@ describe('status bars', () => {
     show()
     fireEvent.click(within(screen.getByRole('list', { name: 'Requirements by status' })).getByRole('link', { name: /Deprecated/ }))
     expect(location.pathname + location.search).toBe('/?status=deprecated')
+  })
+
+  it('[UI-034-T3] leaves out removed requirements and test definitions', () => {
+    show({
+      ...index,
+      requirements: [
+        req('LOAN-001', 'proposed', [test('LOAN-001-T1', 'proposed'), test('LOAN-001-T2', 'removed')]),
+        req('LOAN-002', 'removed', [test('LOAN-002-T1', 'proposed')]),
+        req('LOAN-003', 'deprecated'),
+      ],
+    } as SpecIndex)
+    expect(legend('Requirements')).toEqual(['Proposed1', 'Deprecated1'])
+    expect(screen.getByLabelText('2 requirements').textContent).toBe('2')
+    expect(legend('Test definitions')).toEqual(['Proposed1'])
+    expect(screen.getByLabelText('1 test definition').textContent).toBe('1')
   })
 })

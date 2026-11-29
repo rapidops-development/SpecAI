@@ -5,9 +5,9 @@ import { useSpec } from './SpecContext.tsx'
 
 const labels: Record<string, string> = { draft: 'Draft', proposed: 'Proposed', approved: 'Approved', deprecated: 'Deprecated', removed: 'Removed' }
 
-/** A status's fill: its colour, hatched for deprecated and removed so they never rely on colour alone. */
+/** A status's fill: its colour, hatched for deprecated so it never relies on colour alone beside draft. */
 const fill = (status: string) =>
-  status === 'deprecated' || status === 'removed'
+  status === 'deprecated'
     ? `repeating-linear-gradient(135deg, var(--s-${status}) 0 2px, transparent 2px 4px), color-mix(in srgb, var(--s-${status}) 35%, transparent)`
     : `var(--s-${status})`
 
@@ -18,14 +18,18 @@ export function statusCounts(statuses: Status[]): { status: string; count: numbe
   return statusOrder.filter((s) => counts.has(s)).map((status) => ({ status, count: counts.get(status)! }))
 }
 
-/** The navigation's two bars: requirements and test definitions, split by status. */
+/**
+ * The navigation's two bars: requirements and test definitions, split by status. Removed items are
+ * left out, and so are the test definitions of a removed requirement.
+ */
 // SpecAI: UI-034
 export function StatusBars() {
   const { index } = useSpec()
-  const tests = index.requirements.flatMap((r) => (r.tests ?? []).map((t) => t.status))
+  const requirements = index.requirements.filter((r) => r.status !== 'removed')
+  const tests = requirements.flatMap((r) => (r.tests ?? []).map((t) => t.status)).filter((s) => s !== 'removed')
   return (
     <div className="space-y-4 px-2" data-no-preview>
-      <StatusBar title="Requirements" noun={['requirement', 'requirements']} counts={statusCounts(index.requirements.map((r) => r.status))} link={(s) => `/?status=${s}`} />
+      <StatusBar title="Requirements" noun={['requirement', 'requirements']} counts={statusCounts(requirements.map((r) => r.status))} link={(s) => `/?status=${s}`} />
       <StatusBar title="Test definitions" noun={['test definition', 'test definitions']} counts={statusCounts(tests)} />
     </div>
   )
