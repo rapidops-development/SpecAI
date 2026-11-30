@@ -1,0 +1,53 @@
+specai: "0.2"
+id: UI-035
+title: Code gaps in the navigation status bars
+status: proposed
+statement: >-
+  Where the server knows the component checkouts, the UI shall show under the navigation's
+  [[requirement]] bar how many requirements no [[implementation annotation]] names, and under its
+  test definition bar how many test definitions no test code names.
+acceptance:
+  - Each count names what it counts and how many items it is out of.
+  - The counts leave out deprecated and removed requirements and test definitions, and the test definitions of a deprecated or removed requirement.
+  - Planned requirements count as not implemented in code, since no code names them yet.
+  - Choosing the requirement count opens the list of requirements that are planned or not implemented.
+  - Without the component checkouts neither count is shown, since the UI cannot know them.
+components: [UI]
+related: [UI-034, UI-019]
+rationale: |
+  The status bars show how far review has got; these counts show how far building has got. A
+  reviewer sees at a glance how much of the specification has no code yet. Deprecated items are
+  on their way out, so missing code there is not a gap, and coverage leaves them out for the same
+  reason.
+tests:
+  - id: UI-035-T1
+    title: Counts of requirements and test definitions without code
+    status: proposed
+    level: unit
+    given:
+      - An implemented proposed requirement with one linked and one unlinked test definition
+      - A planned approved requirement with one unlinked test definition
+      - A not implemented draft requirement with no test definitions
+      - A deprecated requirement, not implemented, with one unlinked test definition
+    when: The navigation is shown with a trace
+    then:
+      - The requirements bar says 2 of 3 requirements are not implemented in code
+      - The test definitions bar says 2 of 3 test definitions are not implemented in code
+  - id: UI-035-T2
+    title: Choosing the requirement count
+    status: proposed
+    level: unit
+    given:
+      - The requirement count under the requirements bar
+    when: The user chooses it
+    then:
+      - The list of requirements that are planned or not implemented is shown
+  - id: UI-035-T3
+    title: No counts without a trace
+    status: proposed
+    level: unit
+    given:
+      - A spec tree served without component checkouts
+    when: The navigation is shown
+    then:
+      - Neither bar shows a not implemented in code count

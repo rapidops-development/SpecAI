@@ -1,6 +1,6 @@
 import { statusOrder } from '../lib/filters.ts'
 import { Link } from '../router.tsx'
-import type { Status } from '../types.ts'
+import type { SpecIndex, Status } from '../types.ts'
 import { useSpec } from './SpecContext.tsx'
 
 const labels: Record<string, string> = { draft: 'Draft', proposed: 'Proposed', approved: 'Approved', deprecated: 'Deprecated', removed: 'Removed' }
@@ -18,6 +18,31 @@ export function statusCounts(statuses: Status[]): { status: string; count: numbe
   return statusOrder.filter((s) => counts.has(s)).map((status) => ({ status, count: counts.get(status)! }))
 }
 
+/** One bar's count of items with no code, out of the items that could have code. */
+export interface CodeGap {
+  missing: number
+  of: number
+}
+
+const live = (s: Status) => s !== 'deprecated' && s !== 'removed'
+
+/**
+ * How many requirements no implementation annotation names, and how many test definitions no test code
+ * names, out of those neither deprecated nor removed (nor under a deprecated or removed requirement).
+ * Undefined without a trace, since the UI cannot know.
+ */
+// SpecAI: UI-035
+export function codeGaps(index: SpecIndex): { requirements: CodeGap; tests: CodeGap } | undefined {
+  const trace = index.trace
+  if (!trace) return undefined
+  const requirements = index.requirements.filter((r) => live(r.status))
+  const tests = requirements.flatMap((r) => (r.tests ?? []).filter((t) => live(t.status)))
+  return {
+    requirements: { missing: requirements.filter((r) => trace.implementation[r.id] !== 'implemented').length, of: requirements.length },
+    tests: { missing: tests.filter((t) => !trace.links[t.id]?.length).length, of: tests.length },
+  }
+}
+
 /**
  * The navigation's two bars: requirements and test definitions, split by status. Removed items are
  * left out, and so are the test definitions of a removed requirement.
@@ -27,16 +52,24 @@ export function StatusBars() {
   const { index } = useSpec()
   const requirements = index.requirements.filter((r) => r.status !== 'removed')
   const tests = requirements.flatMap((r) => (r.tests ?? []).map((t) => t.status)).filter((s) => s !== 'removed')
+  const gaps = codeGaps(index)
   return (
     <div className="space-y-4 px-2" data-no-preview>
-      <StatusBar title="Requirements" noun={['requirement', 'requirements']} counts={statusCounts(requirements.map((r) => r.status))} link={(s) => `/?status=${s}`} />
-      <StatusBar title="Test definitions" noun={['test definition', 'test definitions']} counts={statusCounts(tests)} />
+      <StatusBar title="Requirements" noun={['requirement', 'requirements']} counts={statusCounts(requirements.map((r) => r.status))} link={(s) => `/?status=${s}`} gap={gaps?.requirements} gapLink="/?implementation=planned&implementation=unimplemented" />
+      <StatusBar title="Test definitions" noun={['test definition', 'test definitions']} counts={statusCounts(tests)} gap={gaps?.tests} />
     </div>
   )
 }
 
-function StatusBar(props: { title: string; noun: [string, string]; counts: { status: string; count: number }[]; link?: (status: string) => string }) {
-  const { title, noun, counts, link } = props
+function StatusBar(props: {
+  title: string
+  noun: [string, string]
+  counts: { status: string; count: number }[]
+  link?: (status: string) => string
+  gap?: CodeGap
+  gapLink?: string
+}) {
+  const { title, noun, counts, link, gap, gapLink } = props
   const total = counts.reduce((n, c) => n + c.count, 0)
   const describe = (c: { status: string; count: number }) => `${labels[c.status]}: ${c.count} of ${total} (${Math.round((c.count / total) * 100)}%)`
   const summary = `${title} by status: ${counts.map((c) => `${c.count} ${labels[c.status].toLowerCase()}`).join(', ')}`
@@ -78,6 +111,28 @@ function StatusBar(props: { title: string; noun: [string, string]; counts: { sta
           </ul>
         </>
       )}
+      {gap && <GapLine noun={noun} gap={gap} link={gapLink} />}
     </section>
+  )
+}
+
+/** The line under a bar counting its items with no code, such as "Not implemented in code 4 of 20". */
+// SpecAI: UI-035
+function GapLine(props: { noun: [string, string]; gap: CodeGap; link?: string }) {
+  const { noun, gap, link } = props
+  const label = `${gap.missing} of ${gap.of} ${gap.of === 1 ? noun[0] : noun[1]} not implemented in code`
+  const inner = (
+    <>
+      <span>Not implemented in code</span>
+      <span className={`tabular-nums ${gap.missing > 0 ? 'text-warn' : 'text-muted'}`}>
+        {gap.missing} <span className="text-muted">of {gap.of}</span>
+      </span>
+    </>
+  )
+  const className = 'text-ink mt-1 flex items-baseline justify-between gap-2 text-xs'
+  return link ? (
+    <Link href={link} className={`${className} hover:underline`} title={label}>{inner}</Link>
+  ) : (
+    <p className={className} title={label}>{inner}</p>
   )
 }
