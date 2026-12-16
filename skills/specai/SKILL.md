@@ -41,18 +41,19 @@ run `npm run setup` once in the SpecAI checkout.
    Done when every behaviour the task changes is stated in some requirement, and has a test
    definition.
 
-3. **Reread.** Read each item you added or changed as the newcomer described under "Plain English" in
-   [authoring.md](authoring.md): an engineer who opens this one item and has never seen the project.
-   Rewrite it until every answer is yes:
-   - Can they say what it means after one reading, without opening the code?
-   - Can they tell why it is wanted, and decide whether to approve it?
-   - Is every project word linked to the glossary, and every open source tool a Markdown field names
-     linked to its own site or documentation?
-   - Does each statement, criterion and test line hold one idea?
-   - Is it within its length guide, or clearer for being longer?
+3. **Review for clarity.** Start a separate agent to review the wording. You know what you meant, so you
+   cannot see where the text fails to say it. Give the agent the path to
+   [clarity-review.md](clarity-review.md), the path to the spec tree, and the IDs and terms you added or
+   changed. Leave out your own explanation of them.
+   - Fix every finding, or note why the text should stay as it is. A reading that differs from what you
+     meant is a fault in the text.
+   - Keep the meaning: every condition, value and exception is still stated somewhere.
+   - Have a new agent review the items you rewrote. After two rounds, list anything still unresolved in
+     the pull request for the human to decide.
+   - If you cannot start another agent, work through the brief yourself and say so in the pull request.
 
-   Rewriting keeps the meaning: every condition, value and exception is still stated somewhere.
-   Done when every item you added or changed passes every question.
+   Done when every item you added or changed is reported clear, or its open findings are listed for the
+   human.
 
 4. **Validate.** Run `<specai> validate <spec tree>`. Done at 0 errors. Fix warnings about avoided
    words by using the glossary term they name.

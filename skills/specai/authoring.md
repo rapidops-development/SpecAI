@@ -71,16 +71,17 @@ Clear: one rule in the statement, with each case on its own line and the reason 
 title: Only an available copy can be borrowed
 statement: The lending service shall lend a [[copy]] only when that copy is available.
 acceptance:
-  - A copy the lending service does not know is refused.
-  - A copy that is already on loan is refused.
-  - A copy reserved for another [[member]] is refused.
+  - A copy the lending service does not know is not available.
+  - A copy is not available while it is on [[loan]].
+  - A copy is not available while it is reserved for another [[member]].
   - When two members request the same copy at once, only one of them gets it.
-  - Each refusal says which of these reasons applies.
+  - A request for a copy that is not available is refused, with the reason.
   - A refused request creates no loan.
 rationale: |
   Without this rule, two members could be promised the same copy.
 notes: |
-  The availability check and the new loan share one database transaction.
+  The availability check and the new loan share one database transaction, so that two requests at once
+  cannot both succeed.
 ```
 
 The rule about overdue loans has its own reason and could be approved or rejected separately, so it
