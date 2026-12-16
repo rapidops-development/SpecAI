@@ -123,6 +123,10 @@ tests:
       ])
     })
 
+    it('reports a link with a stray backslash', () => {
+      expect(messages(edit('loans/LOAN-002.yaml', '[[members|member]]', '[[member\\]]'))).toHaveLength(1)
+    })
+
     it('resolves links by slug, term or alias, ignoring case', () => {
       expect(check(edit('loans/LOAN-002.yaml', '[[members|member]]', '[[Member]], [[MEMBERS]] and [[member]]'))).toEqual([])
     })

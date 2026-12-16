@@ -216,8 +216,8 @@ The file is named by a slug of the term: `Overdue loan notice` → `glossary/ove
 - Link a glossary term or requirement the first time a statement, rationale or test uses it:
   `[[loan]]`, `[[loan|loans]]`, `[[LOAN-042]]`. Link by the word as it reads in the
   sentence; any name or alias of the term works.
-- `rationale`, `acceptance`, `notes`, `definition` and the area `overview` are Markdown. Every other text field is
-  plain text plus links.
+- `rationale`, `acceptance`, `notes`, `definition` and the area `overview` are Markdown. Every other
+  text field is plain text plus links.
 - Inline code (`` `like this` ``) marks field names, commands, options and literal values, in every
   field including `given`, `when` and `then`: "When `specai validate` runs with `--quiet`".
 
