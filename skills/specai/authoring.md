@@ -20,6 +20,72 @@ specs/
 - `components` take names listed in `specai.yaml`. A new component is a change to `specai.yaml` the
   human agrees to.
 
+## Plain English
+
+Write every text field for a **newcomer**: a competent engineer who has never seen this project. They
+know general engineering, such as HTTP, databases and message queues. They do not know the project's
+own words, its code, or every open source tool it uses. They open one item on its own and have to
+decide whether to approve it.
+
+- Put the main point first, then the detail.
+- Use short sentences with everyday words, and say who or what acts: "the lending service refuses the
+  loan", not "refusal occurs".
+- Give each sentence one idea. Turn a run of conditions into a list.
+- Name the thing again when "it" or "this" could mean two things.
+- Use the same word for the same thing throughout, and link the project's own words to the
+  [glossary](#glossary-terms).
+- Describe what a person or another system would observe. Keep class names, internal steps and
+  implementation detail out, unless the reader needs them to decide.
+- Link an open source tool to its official site or documentation instead of explaining it, the first
+  time a Markdown field names it. When the project uses the tool in a way the reader must know, say
+  that in plain words beside the link. Statements, acceptance criteria and test text cannot hold web
+  links: name the behaviour there, and put the tool and its link in `rationale` or `notes`.
+
+Length guides, in words. Text over its guide usually holds a second idea: split it or cut it. Go over
+when the shorter version would be harder to understand.
+
+| Text | Guide |
+|---|---|
+| `statement` | 20 |
+| one `acceptance` criterion | 25 |
+| `rationale` | 100 |
+| glossary `definition` | 60 |
+
+### Example
+
+Hard to read: four conditions and two separate rules in one sentence, and a rationale that starts with
+the mechanism.
+
+```yaml
+statement: >-
+  If a loan is requested for a copy that is not known to the lending service, or that is already on
+  loan or is reserved for another member, or by a member with an overdue loan, then the lending service
+  shall refuse it, saying why, and save nothing.
+rationale: |
+  The check runs in the same transaction as the insert, so concurrent requests are serialised.
+```
+
+Clear: one rule in the statement, with each case on its own line and the reason first.
+
+```yaml
+title: Only an available copy can be borrowed
+statement: The lending service shall lend a [[copy]] only when that copy is available.
+acceptance:
+  - A copy the lending service does not know is refused.
+  - A copy that is already on loan is refused.
+  - A copy reserved for another [[member]] is refused.
+  - Each refusal says which of these reasons applies.
+  - A refused request creates no loan.
+rationale: |
+  Without this rule, two members could be promised the same copy.
+notes: |
+  When two members request a copy at the same moment, only one request succeeds.
+```
+
+The rule about overdue loans has its own reason and could be approved or rejected separately, so it
+becomes its own requirement: "While a member has an overdue loan, the lending service shall refuse
+that member new loans."
+
 ## Requirements
 
 A requirement is one **testable** statement of behaviour the software should have now. History,
@@ -28,10 +94,10 @@ decisions and plans live elsewhere; the specs are the current desired state.
 | Field | What to write |
 |---|---|
 | `title` | a few words naming the behaviour |
-| `statement` | one sentence, in an EARS pattern (below) |
-| `rationale` | why the behaviour is wanted, in Markdown; the reasoning behind a decision goes here |
-| `acceptance` | optional criteria that pin the statement down, one per line |
-| `notes` | anything else a reader needs, in Markdown |
+| `statement` | the main rule, as one sentence in an EARS pattern (below) |
+| `rationale` | why the behaviour is wanted, in Markdown: first the problem it prevents or the benefit it gives, as a person would notice it, then any alternative rejected and why |
+| `acceptance` | the cases, limits and exceptions of the statement, one checkable fact per line |
+| `notes` | anything else a reader needs, in Markdown, such as how it works |
 | `tags` | lowercase-hyphenated labels for grouping |
 | `components` | where the behaviour is implemented |
 | `parent` | the requirement this one refines, when it breaks a larger one down |
@@ -52,7 +118,11 @@ Write the statement as one sentence with one "shall", in the pattern that fits:
 
 - Name the system or component that acts: "the loans service", "the catalogue UI".
 - Make the response observable: a value, a message, a state a test can check.
-- One behaviour per requirement. A statement with "and" joining two responses is two requirements.
+- Use at most one trigger or condition before "shall". Put further conditions, cases and exceptions in
+  `acceptance`, one per line.
+- One behaviour per requirement. Split a requirement when a reviewer could approve one part and reject
+  the other, or when its parts exist for different reasons. The main rule keeps the ID and the other
+  part takes a new one. Different cases of one rule stay together, as acceptance criteria.
 - "Shall" states what is wanted; "should" and "may" leave the reader guessing, so pick: wanted, or
   not in the spec.
 
@@ -70,12 +140,16 @@ counts as one test. `<specai> trace` fails when test code breaks this.
 | `title` | the case, such as "Sixth loan is refused" |
 | `level` | `unit`, `integration`, `e2e` or `manual`: the cheapest level that can observe the behaviour |
 | `given` | preconditions, one per line |
-| `when` | the one action |
+| `when` | the one action, naming who or what does it |
 | `then` | expected outcomes, one per line, each one a test can assert |
 | `notes` | anything else, in Markdown; not the test's name or file, which trace works out |
 
 - Cover the requirement: its main case first, then each unwanted or boundary case its statement or
   acceptance criteria name.
+- Name things in full and use realistic values, so each line makes sense without the others: "The
+  member borrows a third copy", not "It is done again".
+- One action and one case per test definition. Cases that differ only in their input values and have the
+  same outcome may share one, implemented as a parameterised test.
 - Write domain words, not code: "a member with five open loans", not `new Member { Loans = 5 }`.
 - When a change must leave other behaviour as it is, that behaviour's own requirement and its tests
   already guard it. Link the requirement in `related`, and add a test definition there if it has none.
@@ -120,8 +194,17 @@ something specific by.
 |---|---|
 | `term` | the word as written in sentences, in sentence case unless it is a proper name |
 | `aliases` | plurals and other spellings links may use |
-| `definition` | what it means here, in Markdown |
+| `definition` | what it means here, in Markdown; see below |
 | `avoid` | words people wrongly use for it; the validator warns when they appear |
+
+Start the definition with one sentence that tells a newcomer what the thing is, and that makes sense
+without following any links. Add an example, or how the term differs from one it is easily confused
+with, when that helps. The definition says what the word means; a rule the software must follow is a
+requirement, so write it there and link to it.
+
+- Hard to read: "A [[loan]] state entered on due-date expiry, which blocks issue until cleared."
+- Clear: "A [[loan]] that has not been returned by its due date. For example, a copy due on Monday is
+  overdue from Tuesday."
 
 The file is named by a slug of the term: `Overdue loan notice` → `glossary/overdue-loan-notice.yaml`.
 
