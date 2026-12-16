@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, OctagonAlert, Pencil } from 'lucide-react'
 import { useMemo } from 'react'
 import { GraphPanel } from '../components/graph/GraphPanel.tsx'
+import { AcceptanceCriteria } from '../components/AcceptanceCriteria.tsx'
 import { Markdown } from '../components/Markdown.tsx'
 import { PageLinks } from '../components/PageLinks.tsx'
 import { ProblemList } from '../components/Problems.tsx'
@@ -55,9 +56,7 @@ export function RequirementPage({ id, search = '' }: { id: string; search?: stri
         {req.acceptance && (
           <section className="mt-8">
             <h2 className="font-serif text-lg font-semibold">Acceptance criteria</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5 font-serif leading-relaxed">
-              {req.acceptance.map((a, i) => <li key={i}><Text text={a} /></li>)}
-            </ul>
+            <AcceptanceCriteria criteria={req.acceptance} className="mt-2 space-y-1 pl-5" />
           </section>
         )}
 

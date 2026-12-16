@@ -38,8 +38,8 @@ decide whether to approve it.
   implementation detail out, unless the reader needs them to decide.
 - Link an open source tool to its official site or documentation instead of explaining it, the first
   time a Markdown field names it. When the project uses the tool in a way the reader must know, say
-  that in plain words beside the link. Statements, acceptance criteria and test text cannot hold web
-  links: name the behaviour there, and put the tool and its link in `rationale` or `notes`.
+  that in plain words beside the link. Statements and test text cannot hold web links: name the
+  behaviour there, and put the tool and its link in `rationale` or `notes`.
 
 Length guides, in words. Text over its guide usually holds a second idea: split it or cut it. Go over
 when the shorter version would be harder to understand.
@@ -98,7 +98,7 @@ decisions and plans live elsewhere; the specs are the current desired state.
 | `title` | a few words naming the behaviour |
 | `statement` | the main rule, as one sentence in an EARS pattern (below) |
 | `rationale` | why the behaviour is wanted, in Markdown: first the problem it prevents or the benefit it gives, as a person would notice it, then any alternative rejected and why |
-| `acceptance` | the cases, limits and exceptions of the statement, one checkable fact per line |
+| `acceptance` | the cases, limits and exceptions of the statement, in Markdown, one checkable fact per line; when several cases share the same facts, such as each refusal and its response, one criterion can be a [table](#tables) |
 | `notes` | anything else a reader needs, in Markdown, such as how it works |
 | `tags` | lowercase-hyphenated labels for grouping |
 | `components` | where the behaviour is implemented |
@@ -216,10 +216,24 @@ The file is named by a slug of the term: `Overdue loan notice` → `glossary/ove
 - Link a glossary term or requirement the first time a statement, rationale or test uses it:
   `[[loan]]`, `[[loan|loans]]`, `[[LOAN-042]]`. Link by the word as it reads in the
   sentence; any name or alias of the term works.
-- `rationale`, `notes`, `definition` and the area `overview` are Markdown. Every other text field is
-  plain text plus links.
+- `rationale`, `acceptance`, `notes`, `definition` and the area `overview` are Markdown. Every other
+  text field is plain text plus links.
 - Inline code (`` `like this` ``) marks field names, commands, options and literal values, in every
   field including `given`, `when` and `then`: "When `specai validate` runs with `--quiet`".
+
+### Tables
+
+Write a table as a block scalar, with every row starting with `|`:
+
+```yaml
+acceptance:
+  - A refused request creates no loan.
+  - |
+    | What is wrong | Response |
+    |---|---|
+    | The [[copy]] is already on loan | 409 |
+    | The lending service does not know the copy | 404 |
+```
 
 ## YAML
 

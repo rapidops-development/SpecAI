@@ -1,0 +1,21 @@
+specai: "0.2"
+id: UI-037
+title: Editing keeps line breaks in acceptance criteria
+status: proposed
+statement: When the user saves a [[requirement]], the UI shall keep every line break shown in its acceptance criteria.
+components: [UI]
+related: [UI-013, UI-036]
+rationale: |
+  A Markdown table needs each row on its own line. If the form joined the lines, opening a requirement
+  and changing one word would break its tables.
+tests:
+  - id: UI-037-T1
+    title: A row is added to a table
+    status: proposed
+    level: unit
+    given:
+      - The edit form of a requirement with a table as an acceptance criterion
+    when: The user adds a row to the table
+    then:
+      - The text box holds the original rows and the new row, each on its own line
+      - The form passes on the same text to be saved
