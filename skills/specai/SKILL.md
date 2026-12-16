@@ -10,7 +10,8 @@ every requirement, test definition and glossary term you write or change gets `s
 the human reviews and approves it. Code follows the specs, so specs change first.
 
 Rules for writing each kind of file are in [authoring.md](authoring.md). Read it before your first
-edit to a spec tree in a session.
+edit to a spec tree in a session. Apply its writing rules to the items your task adds or changes, and
+leave the wording of other items alone unless the human asks.
 
 ## Finding the specs and the command
 
@@ -40,10 +41,24 @@ run `npm run setup` once in the SpecAI checkout.
    Done when every behaviour the task changes is stated in some requirement, and has a test
    definition.
 
-3. **Validate.** Run `<specai> validate <spec tree>`. Done at 0 errors. Fix warnings about avoided
+3. **Review for clarity.** Start a separate agent to review the wording. You know what you meant, so you
+   cannot see where the text fails to say it. Give the agent the path to
+   [clarity-review.md](clarity-review.md), the path to the spec tree, and the IDs and terms you added or
+   changed. Leave out your own explanation of them.
+   - Fix every finding, or note why the text should stay as it is. A reading that differs from what you
+     meant is a fault in the text.
+   - Keep the meaning: every condition, value and exception is still stated somewhere.
+   - Have a new agent review the items you rewrote. After two rounds, list anything still unresolved in
+     the pull request for the human to decide.
+   - If you cannot start another agent, work through the brief yourself and say so in the pull request.
+
+   Done when every item you added or changed is reported clear, or its open findings are listed for the
+   human.
+
+4. **Validate.** Run `<specai> validate <spec tree>`. Done at 0 errors. Fix warnings about avoided
    words by using the glossary term they name.
 
-4. **Implement.** Change the code and write the tests.
+5. **Implement.** Change the code and write the tests.
    - Write exactly one test per test definition, and name exactly one ID in each test:
      `[Trait("SpecAI", "LOAN-042-T1")]` in xUnit, `@pytest.mark.specai("LOAN-042-T1")` in pytest,
      `it('[LOAN-042-T1] …')` in Vitest. A parameterised test (`[Theory]`, `@pytest.mark.parametrize`,
@@ -59,14 +74,14 @@ run `npm run setup` once in the SpecAI checkout.
 
    Done when the tests pass.
 
-5. **Trace.** Run `<specai> trace <spec tree>`. Done when every test definition you added or changed
+6. **Trace.** Run `<specai> trace <spec tree>`. Done when every test definition you added or changed
    shows as linked, every requirement you implemented shows as implemented, and trace reports no
    errors and no links or annotations outside the requirement's components.
    Trace finds each component's code at `<checkouts>/<path from specai.yaml>`; when it reports a
    missing checkout, such as when you work in a worktree or a renamed folder, make a folder of links
    named as `specai.yaml` expects and pass it with `--checkouts`.
 
-6. **Hand off.** In the pull request for the specs, list each requirement and test definition ID you
+7. **Hand off.** In the pull request for the specs, list each requirement and test definition ID you
    proposed, added or deprecated, with one line on why. In the code pull request, list the
    requirements it touches: `<specai> impact <spec tree> --since <base branch>` prints them. The human
    approves them in the SpecAI UI or by
