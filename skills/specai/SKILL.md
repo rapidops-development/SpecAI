@@ -46,8 +46,8 @@ run `npm run setup` once in the SpecAI checkout.
    Rewrite it until every answer is yes:
    - Can they say what it means after one reading, without opening the code?
    - Can they tell why it is wanted, and decide whether to approve it?
-   - Is every project word linked to the glossary, and every open source tool linked to its own site
-     or documentation?
+   - Is every project word linked to the glossary, and every open source tool a Markdown field names
+     linked to its own site or documentation?
    - Does each statement, criterion and test line hold one idea?
    - Is it within its length guide, or clearer for being longer?
 

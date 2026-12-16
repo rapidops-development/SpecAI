@@ -74,12 +74,13 @@ acceptance:
   - A copy the lending service does not know is refused.
   - A copy that is already on loan is refused.
   - A copy reserved for another [[member]] is refused.
+  - When two members request the same copy at once, only one of them gets it.
   - Each refusal says which of these reasons applies.
   - A refused request creates no loan.
 rationale: |
   Without this rule, two members could be promised the same copy.
 notes: |
-  When two members request a copy at the same moment, only one request succeeds.
+  The availability check and the new loan share one database transaction.
 ```
 
 The rule about overdue loans has its own reason and could be approved or rejected separately, so it
@@ -122,7 +123,8 @@ Write the statement as one sentence with one "shall", in the pattern that fits:
   `acceptance`, one per line.
 - One behaviour per requirement. Split a requirement when a reviewer could approve one part and reject
   the other, or when its parts exist for different reasons. The main rule keeps the ID and the other
-  part takes a new one. Different cases of one rule stay together, as acceptance criteria.
+  part takes a new one. Write the other part's test definitions under its new ID, and set the old ones
+  to `deprecated`. Different cases of one rule stay together, as acceptance criteria.
 - "Shall" states what is wanted; "should" and "may" leave the reader guessing, so pick: wanted, or
   not in the spec.
 
