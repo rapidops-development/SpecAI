@@ -12,7 +12,7 @@ describe('edit forms', () => {
       ['title', 'text', true],
       ['statement', 'longText', true],
       ['rationale', 'markdown', false],
-      ['acceptance', 'textList', false],
+      ['acceptance', 'markdownList', false],
       ['notes', 'markdown', false],
       ['tags', 'tags', false],
       ['components', 'components', false],

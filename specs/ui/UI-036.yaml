@@ -1,0 +1,40 @@
+specai: "0.2"
+id: UI-036
+title: Acceptance criteria shown as Markdown
+status: proposed
+statement: Wherever a [[requirement]] is shown for reading, the UI shall show its acceptance criteria as formatted Markdown.
+acceptance:
+  - Markdown formatting, such as tables, bold text and web links, is shown formatted, not as the characters typed.
+  - Each criterion has a bullet, unless it is a table.
+  - When a table is too wide for its space, the user can scroll that table sideways without moving the rest of the page.
+  - "The `|` inside a `[[...]]` link does not start a new table cell, whether it is written `|` or `\\|`."
+components: [UI]
+related: [UI-004, UI-017, UI-037, STD-009]
+rationale: |
+  Some rules have several cases that share the same facts, such as the HTTP status returned for each
+  kind of error. In a table, a reviewer can see a missing or wrong case at a glance. Written as
+  separate sentences, the cases have to be compared one by one. Web links let a criterion point to the
+  documentation of a tool it names.
+tests:
+  - id: UI-036-T1
+    title: A table and a sentence in the same list
+    status: proposed
+    level: unit
+    given:
+      - A requirement with one criterion that is a sentence
+      - A second criterion on that requirement that is a table with two rows
+    when: The user opens the requirement's page
+    then:
+      - The sentence is shown as a list item
+      - The second criterion is shown as a formatted table, with its column headings and both rows
+  - id: UI-036-T2
+    title: A link with display text in a table cell
+    status: proposed
+    level: unit
+    given:
+      - A [[glossary term]] called Member
+      - A criterion that is a two-column table with one row, which has `[[member|A member]]` and then `409`
+    when: The user opens the requirement's page
+    then:
+      - The first cell shows the link "A member", which goes to the Member term
+      - The second cell shows `409`

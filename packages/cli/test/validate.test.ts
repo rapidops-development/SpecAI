@@ -116,6 +116,13 @@ tests:
       ])
     })
 
+    it('[CLI-003-T3] checks links whose separator is escaped in a table', () => {
+      const table = String.raw`acceptance: ["| Who |\n|---|\n| [[member\\|A member]] |\n| [[visitor\\|A visitor]] |"]`
+      expect(messages(edit('loans/LOAN-002.yaml', 'statement:', `${table}\nstatement:`))).toEqual([
+        'error links loans/LOAN-002.yaml: [[visitor]] does not match any term or requirement',
+      ])
+    })
+
     it('resolves links by slug, term or alias, ignoring case', () => {
       expect(check(edit('loans/LOAN-002.yaml', '[[members|member]]', '[[Member]], [[MEMBERS]] and [[member]]'))).toEqual([])
     })

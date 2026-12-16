@@ -3,7 +3,8 @@ export interface Link {
   display?: string
 }
 
-const linkPattern = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g
+// Markdown tables may write the separator as \|, since a bare | also separates cells.
+const linkPattern = /\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g
 
 const codePattern = /`[^`]*`/g
 

@@ -42,5 +42,9 @@ $defs:
     type: array
     items: { $ref: "#/$defs/text" }
     minItems: 1
+  markdownList:
+    type: array
+    items: { $ref: "#/$defs/markdown" }
+    minItems: 1
   extension:
     description: Tool- or organisation-specific data. Keys must start with x-.

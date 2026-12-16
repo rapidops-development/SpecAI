@@ -158,7 +158,7 @@ tests:
 | `status` | yes | | [lifecycle](#lifecycle) status |
 | `statement` | yes | plain | one testable sentence; see [EARS](#writing-statements-ears) |
 | `rationale` | no | Markdown | why the requirement exists |
-| `acceptance` | no | plain, list | criteria the statement must meet |
+| `acceptance` | no | Markdown, list | criteria the statement must meet; see [tables](#tables-in-acceptance-criteria) |
 | `notes` | no | Markdown | anything else |
 | `tags` | no | | free-form lowercase-hyphenated labels for grouping |
 | `components` | no | | names from `specai.yaml` |
@@ -193,6 +193,25 @@ Keep to one trigger or condition before "shall", and put further conditions, cas
 `acceptance`, one per line: "While a member has an overdue loan, the lending service shall refuse
 that member new loans." [Writing specs](../skills/specai/authoring.md#plain-english) has the rules for
 clear wording, with an example.
+
+### Tables in acceptance criteria
+
+Each criterion is Markdown, so one criterion can be a table. Use a table when several cases share the
+same facts, such as what is wrong and how the service answers. Otherwise write one sentence per
+criterion.
+
+```yaml
+acceptance:
+  - A refused request creates no loan.
+  - |
+    | What is wrong | Response |
+    |---|---|
+    | The [[copy|requested copy]] is already on loan | 409 |
+    | The lending service does not know the member | 404 |
+```
+
+Start every row with `|`. In a cell, a link with display text may be written as usual,
+`[[loan|loans]]`, or as `[[loan\|loans]]`, which other Markdown tools need too.
 
 ### Issues
 
