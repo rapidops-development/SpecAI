@@ -11,7 +11,7 @@ acceptance:
   - A [[requirement]]'s Markdown fields are `rationale`, `acceptance` and `notes`.
   - A [[test definition]]'s Markdown field is `notes`, and a [[glossary term]]'s is `definition`.
   - Each Markdown field has a "Write" button and a "Preview" button.
-  - "Write" shows the text box, and "Preview" shows the formatted result in its place.
+  - Choosing "Write" shows the text box, and choosing "Preview" shows the formatted result in its place.
   - When the form opens, each field shows its text box.
   - The button for the current view is shown in bold.
   - One pair of buttons switches all of a requirement's acceptance criteria at once.
