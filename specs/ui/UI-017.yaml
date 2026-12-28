@@ -3,14 +3,30 @@ id: UI-017
 title: Preview Markdown while editing
 status: proposed
 statement: >-
-  While the user edits a Markdown field, the UI shall let them switch between writing the text and a
-  preview of it rendered as the page will show it.
+  While the user edits a Markdown field, the UI shall let them switch between its text and a preview
+  of the formatted result.
 rationale: |
-  Rationale, notes, definitions and overviews are Markdown with links; seeing them rendered catches
-  broken formatting before the save.
+  A preview catches broken formatting, such as a table with no separator row, before the user saves.
 acceptance:
-  - "The field has \"Write\" and \"Preview\" buttons; the pressed one is marked."
+  - A [[requirement]]'s Markdown fields are `rationale`, `acceptance` and `notes`.
+  - A [[test definition]]'s Markdown field is `notes`, and a [[glossary term]]'s is `definition`.
+  - Each Markdown field has a "Write" button and a "Preview" button.
+  - Choosing "Write" shows the text box, and choosing "Preview" shows the formatted result in its place.
+  - When the form opens, each field shows its text box.
+  - The button for the current view is shown in bold.
+  - One pair of buttons switches all of a requirement's acceptance criteria at once.
   - An empty field previews as "Nothing to preview."
 components: [UI]
 tags: [editing]
-related: [UI-013]
+related: [UI-013, UI-036]
+tests:
+  - id: UI-017-T1
+    title: Preview of acceptance criteria
+    status: proposed
+    level: unit
+    given:
+      - The edit form of a requirement whose only acceptance criterion is a table
+    when: The user chooses "Preview" for the acceptance criteria
+    then:
+      - The criterion is shown as a formatted table with its rows
+      - The criterion's text box is hidden

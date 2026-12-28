@@ -5,6 +5,7 @@ export type FieldKind =
   | 'longText'
   | 'markdown'
   | 'textList'
+  | 'markdownList'
   | 'requirementId'
   | 'requirementIds'
   | 'tags'
@@ -65,6 +66,7 @@ const long = new Set(['statement', 'when'])
 const help: Record<string, string> = {
   statement: 'One testable sentence. Use an EARS pattern: When <trigger>, the <system> shall <response>.',
   rationale: 'Why this requirement exists. Markdown.',
+  acceptance: 'One checkable fact, or one Markdown table, in each box.',
   tags: 'Lowercase words joined by hyphens.',
   parent: 'The requirement this one refines.',
   issues: 'Issues tracking work still to do, as owner/repo#number or a link. Remove one once it is closed.',
@@ -100,6 +102,8 @@ function fieldKind(key: string, schema: Schema): FieldKind {
       return 'markdown'
     case 'textList':
       return 'textList'
+    case 'markdownList':
+      return 'markdownList'
     case 'requirementId':
       return 'requirementId'
     case 'test':

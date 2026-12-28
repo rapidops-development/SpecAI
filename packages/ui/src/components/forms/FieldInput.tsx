@@ -2,6 +2,7 @@ import { Select } from './Select.tsx'
 import { Plus, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { Field } from '../../lib/fields.ts'
+import { AcceptanceCriteria } from '../AcceptanceCriteria.tsx'
 import { Markdown } from '../Markdown.tsx'
 import { Text } from '../Text.tsx'
 import { useSpec } from '../SpecContext.tsx'
@@ -33,7 +34,7 @@ export function FieldInput({ field, value, onChange, compact = false }: { field:
       </div>
     )
   }
-  const group = ['textList', 'requirementIds', 'names', 'tags', 'components'].includes(field.kind)
+  const group = ['textList', 'markdownList', 'requirementIds', 'names', 'tags', 'components'].includes(field.kind)
   return (
     <div className={`grid gap-x-6 gap-y-1.5 ${grid}`} role={group ? 'group' : undefined} aria-labelledby={group ? `${id}-label` : undefined}>
       <div className="pt-0.5 sm:pt-2">
@@ -42,6 +43,8 @@ export function FieldInput({ field, value, onChange, compact = false }: { field:
       <div className="min-w-0">
         {field.kind === 'components' ? (
           <ComponentsInput value={(value as string[]) ?? []} onChange={onChange} />
+        ) : field.kind === 'markdownList' ? (
+          <MarkdownListInput value={(value as string[]) ?? []} onChange={onChange} itemLabel={field.label} />
         ) : group ? (
           <ListInput kind={field.kind} value={(value as string[]) ?? []} onChange={onChange} itemLabel={field.label} />
         ) : field.kind === 'markdown' ? (
@@ -86,14 +89,41 @@ function StatementPreview({ text }: { text: string }) {
   )
 }
 
+/** Switches a Markdown field between its text and how the page will show it. */
+// SpecAI: UI-017
+function ViewSwitch({ preview, onChange }: { preview: boolean; onChange: (preview: boolean) => void }) {
+  return (
+    <span className="mb-1 flex gap-3 text-xs" role="group" aria-label="Markdown view">
+      <button type="button" className={preview ? quietClass : 'text-ink font-medium'} aria-pressed={!preview} onClick={() => onChange(false)}>Write</button>
+      <button type="button" className={preview ? 'text-ink font-medium' : quietClass} aria-pressed={preview} onClick={() => onChange(true)}>Preview</button>
+    </span>
+  )
+}
+
+/** A list of Markdown items, such as acceptance criteria, with a preview of the whole list. */
+// SpecAI: UI-017, UI-037
+function MarkdownListInput({ value, onChange, itemLabel }: { value: string[]; onChange: (v: string[]) => void; itemLabel: string }) {
+  const [preview, setPreview] = useState(false)
+  const written = value.filter((v) => v.trim())
+  return (
+    <div>
+      <ViewSwitch preview={preview} onChange={setPreview} />
+      {preview ? (
+        <div className="border-rule bg-surface min-h-[5rem] rounded-md border px-3 py-2">
+          {written.length > 0 ? <AcceptanceCriteria criteria={written} className="space-y-1 pl-5" /> : <span className="text-muted">Nothing to preview.</span>}
+        </div>
+      ) : (
+        <ListInput kind="markdownList" value={value} onChange={onChange} itemLabel={itemLabel} />
+      )}
+    </div>
+  )
+}
+
 function MarkdownInput({ id, value, onChange, describedBy }: { id: string; value: string; onChange: (v: string) => void; describedBy?: string }) {
   const [preview, setPreview] = useState(false)
   return (
     <span className="block">
-      <span className="mb-1 flex gap-3 text-xs" role="group" aria-label="Markdown view">
-        <button type="button" className={preview ? quietClass : 'text-ink font-medium'} aria-pressed={!preview} onClick={() => setPreview(false)}>Write</button>
-        <button type="button" className={preview ? 'text-ink font-medium' : quietClass} aria-pressed={preview} onClick={() => setPreview(true)}>Preview</button>
-      </span>
+      <ViewSwitch preview={preview} onChange={setPreview} />
       {preview ? (
         <span className="border-rule bg-surface block min-h-[5rem] rounded-md border px-3 py-2">
           {value.trim() ? <Markdown source={value} /> : <span className="text-muted">Nothing to preview.</span>}
@@ -110,7 +140,7 @@ function ListInput({ kind, value, onChange, itemLabel }: { kind: Field['kind']; 
   const listId = useId()
   const items = value
   const set = (i: number, v: string) => onChange(items.map((old, j) => (j === i ? v : old)))
-  const inline = kind !== 'textList'
+  const inline = kind !== 'textList' && kind !== 'markdownList'
   return (
     <span className="block">
       {kind === 'requirementIds' && (
@@ -119,13 +149,23 @@ function ListInput({ kind, value, onChange, itemLabel }: { kind: Field['kind']; 
       <ul className={inline ? 'flex flex-wrap gap-2' : 'space-y-2'}>
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-1.5">
-            <input
-              className={`${inputClass} ${inline ? 'w-44' : ''}`}
-              value={item}
-              list={kind === 'requirementIds' ? listId : undefined}
-              aria-label={`${itemLabel} ${i + 1}`}
-              onChange={(e) => set(i, kind === 'tags' ? e.target.value.toLowerCase().replace(/\s+/g, '-') : e.target.value)}
-            />
+            {kind === 'markdownList' ? (
+              <textarea
+                className={`${inputClass} field-sizing-content`}
+                rows={1}
+                value={item}
+                aria-label={`${itemLabel} ${i + 1}`}
+                onChange={(e) => set(i, e.target.value)}
+              />
+            ) : (
+              <input
+                className={`${inputClass} ${inline ? 'w-44' : ''}`}
+                value={item}
+                list={kind === 'requirementIds' ? listId : undefined}
+                aria-label={`${itemLabel} ${i + 1}`}
+                onChange={(e) => set(i, kind === 'tags' ? e.target.value.toLowerCase().replace(/\s+/g, '-') : e.target.value)}
+              />
+            )}
             <button type="button" className="text-muted hover:text-danger rounded p-1" aria-label={`Remove ${itemLabel.toLowerCase()} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))}>
               <X {...smallIcon} />
             </button>

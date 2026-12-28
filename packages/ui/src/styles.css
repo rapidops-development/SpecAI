@@ -124,6 +124,13 @@ aside code {
 }
 .prose-spec a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .prose-spec strong { font-weight: 600; }
+.prose-spec .table-scroll { overflow-x: auto; }
+.prose-spec * + .table-scroll,
+.prose-spec .table-scroll + * { margin-top: 0.75em; }
+.prose-spec table { border-collapse: collapse; }
+.prose-spec th,
+.prose-spec td { border-bottom: 1px solid var(--rule); padding: 0.35em 1.25em 0.35em 0; text-align: left; vertical-align: top; }
+.prose-spec th { font-weight: 600; }
 
 a.wikilink { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a.wikilink:hover { text-decoration-thickness: 2px; }

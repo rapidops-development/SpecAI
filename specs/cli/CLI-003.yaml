@@ -3,7 +3,10 @@ id: CLI-003
 title: Broken links
 status: proposed
 statement: When a link or a `parent` or `related` field names a term or requirement that does not exist, `specai validate` shall report an error.
+acceptance:
+  - "A link written with `\\|` in a Markdown table ([[STD-009]]) is checked like any other link."
 components: [CLI]
+related: [STD-009, UI-036]
 tests:
   - id: CLI-003-T1
     title: Broken links in text
@@ -23,3 +26,15 @@ tests:
     when: The spec tree is validated
     then:
       - An error is reported for each
+  - id: CLI-003-T3
+    title: Links written with `\|` in a table are checked
+    status: proposed
+    level: unit
+    given:
+      - A [[glossary term]] called Member
+      - No term called Visitor
+      - A requirement whose acceptance criterion is a table, with `[[member\|A member]]` in one cell and `[[visitor\|A visitor]]` in another
+    when: The spec tree is validated
+    then:
+      - No error is reported for the link to Member
+      - An error is reported for the link to Visitor

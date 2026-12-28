@@ -12,7 +12,7 @@ properties:
     $ref: "urn:specai:v0.2:common#/$defs/text"
     description: One testable sentence, ideally in an EARS pattern.
   rationale: { $ref: "urn:specai:v0.2:common#/$defs/markdown" }
-  acceptance: { $ref: "urn:specai:v0.2:common#/$defs/textList" }
+  acceptance: { $ref: "urn:specai:v0.2:common#/$defs/markdownList" }
   notes: { $ref: "urn:specai:v0.2:common#/$defs/markdown" }
   tags:
     type: array

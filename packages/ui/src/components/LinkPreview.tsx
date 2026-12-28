@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { type PreviewTarget, previewTarget } from '../lib/preview.ts'
 import { useLocation } from '../router.tsx'
+import { AcceptanceCriteria } from './AcceptanceCriteria.tsx'
 import { Markdown } from './Markdown.tsx'
 import { useSpec } from './SpecContext.tsx'
 import { Status } from './Status.tsx'
@@ -132,7 +133,7 @@ function RequirementPreview({ target: { req } }: { target: Extract<PreviewTarget
       {req.acceptance && req.acceptance.length > 0 && (
         <>
           <h3 className="text-muted mt-3 text-xs font-semibold">Acceptance criteria</h3>
-          <ul className="mt-1 list-disc space-y-0.5 pl-4">{req.acceptance.map((a, i) => <li key={i}><Text text={a} /></li>)}</ul>
+          <AcceptanceCriteria criteria={req.acceptance} className="mt-1 space-y-0.5 pl-4" />
         </>
       )}
       {req.tests && req.tests.length > 0 && (

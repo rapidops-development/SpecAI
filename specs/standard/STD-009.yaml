@@ -3,6 +3,12 @@ id: STD-009
 title: Wiki-style links
 status: proposed
 statement: Text fields shall link to a [[glossary term]] with `[[slug]]` or `[[slug|display text]]`, and to a [[requirement]] with `[[ID]]`.
+acceptance:
+  - "In a Markdown table cell, the `|` in a link can be written `|` or `\\|`."
 components: [Schema]
+related: [CLI-003, UI-036]
 notes: |
   A link may also use any of a term's aliases.
+
+  Markdown uses `|` to separate table cells. Most Markdown tools need the backslash to read the `|` as
+  part of the link.

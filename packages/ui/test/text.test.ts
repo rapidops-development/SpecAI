@@ -45,6 +45,10 @@ describe('markdown', () => {
     expect(html).not.toContain('javascript:')
   })
 
+  it('leaves a table row in a code block as written', () => {
+    expect(renderMarkdown('```\n| [[member|A member]] |\n```', resolve)).toContain('| [[member|A member]] |')
+  })
+
   it('leaves link syntax in code alone', () => {
     expect(renderMarkdown('`[[member]]`', resolve)).toContain('<code>[[member]]</code>')
   })
