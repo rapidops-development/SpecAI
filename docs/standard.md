@@ -14,6 +14,8 @@ disagree, the schema wins and this document is wrong.
   requirement is either wanted or it is not. Git history is the audit trail.
 - **Git is the source of truth.** Specs are plain files in a repo, and changes go through normal
   review. Agents and the UI edit the same files.
+- **Plain English.** Specs are written for a competent engineer who is new to the project, so that
+  anyone on the team can read one item on its own and decide whether to approve it.
 - **Atomic, stable requirements.** One testable statement per requirement, one requirement per file,
   and IDs are never reused, so links never go stale.
 - **Test definitions describe intent, not code.** Agents write the executable tests in whatever
@@ -187,8 +189,10 @@ Requirements Syntax) pattern where one fits. The schema does not enforce this.
 | Unwanted | If `<condition>`, then the `<system>` shall `<response>`. |
 | Optional | Where `<feature is included>`, the `<system>` shall `<response>`. |
 
-Patterns combine: "While a member has an overdue loan, when they borrow a copy, the lending
-service shall refuse the loan."
+Keep to one trigger or condition before "shall", and put further conditions, cases and exceptions in
+`acceptance`, one per line: "While a member has an overdue loan, the lending service shall refuse
+that member new loans." [Writing specs](../skills/specai/authoring.md#plain-english) has the rules for
+clear wording, with an example.
 
 ### Issues
 
