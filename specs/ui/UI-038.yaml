@@ -1,0 +1,80 @@
+specai: "0.2"
+id: UI-038
+title: No missing test warning for deprecated or removed test definitions
+status: proposed
+statement: >-
+  If a [[test definition]] is deprecated or removed, then the UI shall not warn that no test code
+  names it.
+rationale: |
+  A deprecated or removed test definition is no longer wanted, so it needs no test. A warning there
+  asks the reader to write a test nobody wants, and hides the warnings that matter.
+acceptance:
+  - Nor does the UI give this warning for any test definition of a deprecated or removed [[requirement]].
+  - In a list, each requirement says how many of its test definitions test code names, such as "1 of 2 tests in code". Both numbers leave out deprecated and removed test definitions.
+  - That count is coloured as a warning when the first number is below the second, unless the requirement is deprecated or removed.
+  - A requirement whose test definitions are all deprecated or removed says "No current tests" in a list.
+  - When test code still names a deprecated or removed test definition, the requirement's page still shows the file and line.
+notes: |
+  Where the server knows the component checkouts, a requirement's page warns beside each other test
+  definition that no test code names.
+components: [UI]
+related: [UI-014, UI-018, UI-035]
+tests:
+  - id: UI-038-T1
+    title: Deprecated and removed test definitions with no test code
+    status: proposed
+    level: unit
+    given:
+      - A proposed requirement with a proposed, a deprecated and a removed test definition
+      - No test code names any of them
+    when: The requirement's page is shown
+    then:
+      - Only the proposed test definition has a warning that no test code names it
+  - id: UI-038-T2
+    title: Page of a deprecated requirement
+    status: proposed
+    level: unit
+    given:
+      - A deprecated requirement with a proposed test definition that no test code names
+    when: The requirement's page is shown
+    then:
+      - There is no warning that no test code names the test definition
+  - id: UI-038-T3
+    title: Test count in a list
+    status: proposed
+    level: unit
+    given:
+      - A proposed requirement with one proposed test definition that test code names
+      - The same requirement has one deprecated test definition that no test code names
+    when: The list of requirements is shown
+    then:
+      - The requirement's count says 1 of 1 test in code
+      - The count is not coloured as a warning
+  - id: UI-038-T4
+    title: Deprecated test definition still in test code
+    status: proposed
+    level: unit
+    given:
+      - A deprecated test definition that test code names in one place
+    when: The requirement's page is shown
+    then:
+      - The file and line of the test are shown
+  - id: UI-038-T5
+    title: Deprecated requirement in a list
+    status: proposed
+    level: unit
+    given:
+      - A deprecated requirement with one proposed test definition that no test code names
+    when: The list of requirements is shown
+    then:
+      - The requirement's count says 0 of 1 test in code
+      - The count is not coloured as a warning
+  - id: UI-038-T6
+    title: Only deprecated test definitions in a list
+    status: proposed
+    level: unit
+    given:
+      - A proposed requirement whose only test definition is deprecated
+    when: The list of requirements is shown
+    then:
+      - The requirement says "No current tests"

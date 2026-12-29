@@ -11,7 +11,7 @@ const link = (file: string, line: number) => ({ testId, file, line, framework: '
 const index = (links: ReturnType<typeof link>[]) =>
   ({ requirements: [], terms: [], termIndex: {}, trace: { links: { [testId]: links } } }) as unknown as SpecIndex
 
-const show = (links: ReturnType<typeof link>[]) => render(<SpecProvider index={index(links)}><TestCode testId={testId} /></SpecProvider>)
+const show = (links: ReturnType<typeof link>[]) => render(<SpecProvider index={index(links)}><TestCode testId={testId} wanted /></SpecProvider>)
 
 afterEach(cleanup)
 
