@@ -1,7 +1,7 @@
-import type { IndexedRequirement } from '../types.ts'
+import type { IndexedRequirement, Status } from '../types.ts'
 
-/** Deprecated and removed requirements: kept on file, but no longer wanted. */
-export const retired = (r: IndexedRequirement) => r.status === 'deprecated' || r.status === 'removed'
+/** Deprecated and removed requirements and test definitions: kept on file, but no longer wanted. */
+export const retired = (r: { status: Status }) => r.status === 'deprecated' || r.status === 'removed'
 
 /**
  * The requirements a list shows. Unless the user shows them, deprecated and removed ones are left

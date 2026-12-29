@@ -15,6 +15,7 @@ import { coverageLabels, implementationLabels } from '../lib/filters.ts'
 import { issueHref } from '../lib/issues.ts'
 import { createSearch } from '../lib/search.ts'
 import { neighbours } from '../lib/sequence.ts'
+import { retired } from '../lib/visibility.ts'
 import { useShowRetired } from '../components/ShowRetired.tsx'
 import type { IndexedRequirement, TestDefinition } from '../types.ts'
 
@@ -185,7 +186,7 @@ function TestCard({ req, test }: { req: IndexedRequirement; test: TestDefinition
         <Clause label="Then" items={test.then} last />
       </ol>
       {test.notes && <Markdown source={test.notes} className="text-muted mt-2 text-sm" />}
-      <TestCode testId={test.id} />
+      <TestCode testId={test.id} wanted={!retired(req) && !retired(test)} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <StatusButtons req={req} testId={test.id} small />
         <Link href={`${paths.editRequirement(req.id)}#tests`} className="text-muted hover:text-ink ml-auto inline-flex items-center gap-1 text-sm underline underline-offset-2"><Pencil {...smallIcon} />Edit tests</Link>
@@ -223,13 +224,16 @@ export function Implementation({ req }: { req: IndexedRequirement }) {
 
 /**
  * Where test code names this test definition, when the server scanned the component checkouts.
- * Flags a test definition named by more than one test, since each needs exactly one.
+ * Flags a test definition named by more than one test, since each needs exactly one. Warns when no
+ * test names it, unless it is no longer wanted: it or its requirement is deprecated or removed.
  */
-export function TestCode({ testId }: { testId: string }) {
+// SpecAI: UI-038
+export function TestCode({ testId, wanted }: { testId: string; wanted: boolean }) {
   const { index } = useSpec()
   if (!index.trace) return null
   const links = index.trace.links[testId] ?? []
   if (links.length === 0) {
+    if (!wanted) return null
     return <p className="text-warn mt-3 text-sm">No test code names {testId} yet.</p>
   }
   return (
