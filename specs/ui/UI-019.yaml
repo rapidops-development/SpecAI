@@ -8,12 +8,20 @@ statement: >-
   it, and let the user filter and group by implementation status.
 acceptance:
   - A requirement page lists the places that implement it separately from the tests that check it.
-  - A requirement no code names says so, with the annotation to add.
+  - The page of a requirement that no implementation annotation names says so, and shows the annotation to add.
+  - The page of a deprecated or removed requirement leaves that message out.
+  - In a list, a requirement that is planned or not implemented says which. An implemented one says nothing.
+  - In a list, "Not implemented" has the UI's warning colour, except on a deprecated or removed requirement.
+  - When an implementation annotation names a deprecated or removed requirement, its page still lists the place.
 components: [UI]
 related: [UI-014, CLI-019]
 rationale: |
   A reviewer approving a requirement wants to see whether it is built yet, and where, without
-  leaving the page. Implemented by and tested by are different facts, so they are shown apart.
+  leaving the page. Where a requirement is built and where it is tested are different facts, so they
+  are shown apart.
+
+  A deprecated or removed requirement is no longer wanted, so missing code there is not a problem to
+  fix. Code that still names one may need deleting, so the page goes on showing it.
 tests:
   - id: UI-019-T1
     title: Filter and group by implementation status
@@ -34,3 +42,32 @@ tests:
     when: Its page is shown
     then:
       - The annotation's file and line are listed, then a note says no code names it yet
+  - id: UI-019-T3
+    title: Page of a deprecated or removed requirement with no code
+    status: proposed
+    level: unit
+    given:
+      - A deprecated and a removed requirement, neither named by an implementation annotation
+    when: The page of each is shown
+    then:
+      - Neither page says that no code names the requirement
+  - id: UI-019-T4
+    title: Deprecated requirement in a list
+    status: proposed
+    level: unit
+    given:
+      - A proposed and a deprecated requirement, neither named by an implementation annotation
+      - Neither requirement lists issues
+    when: The list of requirements is shown
+    then:
+      - Both requirements say "Not implemented"
+      - Only the proposed requirement's "Not implemented" has the warning colour
+  - id: UI-019-T5
+    title: Page of a deprecated requirement that code still names
+    status: proposed
+    level: unit
+    given:
+      - A deprecated requirement with one implementation annotation
+    when: Its page is shown
+    then:
+      - The annotation's file and line are listed
