@@ -1,9 +1,22 @@
 specai: "0.2"
 id: UI-002
-title: Filter and group
+title: Filter and group requirements
 status: proposed
-statement: The UI shall filter and group requirements by [[area]], status, [[implementation status]], tag, [[component]], [[coverage]] and test level.
+statement: >-
+  The UI shall filter and group requirements by [[area]], status, [[implementation status]], tag,
+  [[component]], [[coverage]], test level and test status.
+rationale: |
+  A large spec tree is too long to review in one pass. Filters let a reviewer pick out the part that
+  needs attention, such as the requirements whose tests are still waiting for approval.
+acceptance:
+  - Values chosen in one filter are alternatives; a requirement is listed when it matches every filter in use.
+  - Test level and test status are the level and status of a requirement's [[test definition|test definitions]]. Test status is how far review has got, such as proposed or approved, not whether a test passes.
+  - A filter by test level or test status lists a requirement when at least one of its test definitions has a chosen value.
+  - A requirement with several values, such as two tags or two test statuses, appears in the group of each.
+  - Requirements with no test definitions have the test level and test status "No tests".
+  - When grouping by tag or component, requirements with none are grouped last.
 components: [UI]
+related: [UI-014, UI-019, UI-024]
 tests:
   - id: UI-002-T1
     title: Combining filters
@@ -24,3 +37,24 @@ tests:
     then:
       - There is one group per tag
       - Requirements without a tag are grouped last
+  - id: UI-002-T3
+    title: Filtering by test status
+    status: proposed
+    level: unit
+    given:
+      - An approved requirement with one approved and one proposed test definition
+      - A proposed requirement with one approved test definition
+    when: The user picks proposed in the test status filter
+    then:
+      - Only the approved requirement is listed
+  - id: UI-002-T4
+    title: Grouping by test status
+    status: proposed
+    level: unit
+    given:
+      - A requirement with one approved and one proposed test definition
+      - A requirement with no test definitions
+    when: The user groups by test status
+    then:
+      - The first requirement is in both the Proposed and the Approved group
+      - The second requirement is in the "No tests" group, which comes last

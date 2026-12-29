@@ -3,9 +3,11 @@ id: UI-024
 title: Offer every fixed filter option
 status: proposed
 statement: >-
-  The UI shall offer every requirement status and every test level as a filter option, including those
-  no [[requirement]] has.
+  The UI shall offer every requirement status, test level and test status as a filter option,
+  including those no [[requirement]] or [[test definition]] has.
 acceptance:
+  - Statuses are offered in the order draft, proposed, approved, deprecated, removed.
+  - The test level and test status filters offer "No tests" last.
   - Where the server knows the component checkouts, every [[coverage]] value and every [[implementation status]] is offered too.
   - An option no requirement has shows a count of 0.
 components: [UI]
@@ -20,8 +22,10 @@ tests:
     status: proposed
     level: unit
     given:
-      - Requirements with no approved, deprecated or removed ones, and no manual tests
-    when: The status and test level filters are shown
+      - Requirements that are all draft or proposed
+      - Test definitions that are all proposed, none of them manual
+    when: The status, test level and test status filters are shown
     then:
       - The status filter offers draft, proposed, approved, deprecated and removed, in that order
       - The test level filter offers manual with a count of 0
+      - The test status filter offers the same statuses as the status filter, then "No tests"

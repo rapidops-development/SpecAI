@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyFilters, emptyFilters, facetOptions, groupRequirements, parseListState, serializeListState } from '../src/lib/filters.ts'
-import type { SpecIndex } from '../src/types.ts'
+import type { IndexedRequirement, SpecIndex, Status } from '../src/types.ts'
 import { createSearch } from '../src/lib/search.ts'
 import { sampleIndex } from './fixture.ts'
 
@@ -17,6 +17,27 @@ describe('requirement list', () => {
     const filters = { ...emptyFilters(), status: ['proposed', 'approved'], component: ['Library.API'] }
     expect(ids(applyFilters(index.requirements, filters))).toEqual(['LOAN-001'])
     expect(ids(applyFilters(index.requirements, { ...emptyFilters(), level: ['untested'] }))).toEqual(['LOAN-002'])
+  })
+
+  describe('by test status', () => {
+    const [base] = index.requirements
+    const withTests = (id: string, status: Status, tests: Status[]) =>
+      ({ ...base, id, status, tests: tests.map((s) => ({ status: s, level: 'unit' })) }) as IndexedRequirement
+    const both = withTests('LOAN-010', 'approved', ['approved', 'proposed'])
+    const none = withTests('LOAN-012', 'proposed', [])
+
+    it('[UI-002-T3] filters by the status of test definitions', () => {
+      const reqs = [both, withTests('LOAN-011', 'proposed', ['approved'])]
+      expect(ids(applyFilters(reqs, { ...emptyFilters(), testStatus: ['proposed'] }))).toEqual(['LOAN-010'])
+    })
+
+    it('[UI-002-T4] groups by the status of test definitions, those with none last', () => {
+      expect(groupRequirements(index, [none, both], 'testStatus').map((g) => [g.label, ids(g.items)])).toEqual([
+        ['Proposed', ['LOAN-010']],
+        ['Approved', ['LOAN-010']],
+        ['No tests', ['LOAN-012']],
+      ])
+    })
   })
 
   it('[UI-002-T2] groups by a facet, putting requirements without a value last', () => {
@@ -45,9 +66,10 @@ describe('requirement list', () => {
   })
 
   it('[UI-024-T1] offers every status and test level, including unused ones', () => {
-    const options = (facet: 'status' | 'level') => facetOptions(index, index.requirements, emptyFilters(), facet)
+    const options = (facet: 'status' | 'level' | 'testStatus') => facetOptions(index, index.requirements, emptyFilters(), facet)
     expect(options('status').map((o) => o.value)).toEqual(['draft', 'proposed', 'approved', 'deprecated', 'removed'])
     expect(options('level').find((o) => o.value === 'manual')).toEqual({ value: 'manual', label: 'Manual', count: 0 })
+    expect(options('testStatus').map((o) => o.label)).toEqual(['Draft', 'Proposed', 'Approved', 'Deprecated', 'Removed', 'No tests'])
   })
 
   it('[UI-003-T1] round-trips search, filters and grouping through the URL', () => {

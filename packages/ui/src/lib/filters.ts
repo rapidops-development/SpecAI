@@ -1,6 +1,6 @@
 import type { IndexedRequirement, SpecIndex } from '../types.ts'
 
-export const facets = ['area', 'status', 'implementation', 'coverage', 'tag', 'component', 'level'] as const
+export const facets = ['area', 'status', 'implementation', 'coverage', 'tag', 'component', 'level', 'testStatus'] as const
 export type Facet = (typeof facets)[number]
 export type Grouping = Facet | 'none'
 
@@ -12,10 +12,12 @@ export const facetLabels: Record<Facet, string> = {
   tag: 'Tag',
   component: 'Component',
   level: 'Test level',
+  testStatus: 'Test status',
 }
 
 export const statusOrder = ['draft', 'proposed', 'approved', 'deprecated', 'removed']
 const levelOrder = ['unit', 'integration', 'e2e', 'manual', 'untested']
+const testStatusOrder = [...statusOrder, 'untested']
 export const coverageOrder = ['covered', 'partial', 'uncovered', 'untested']
 export const coverageLabels: Record<string, string> = {
   covered: 'Covered',
@@ -38,7 +40,7 @@ export interface ListState {
 }
 
 export function emptyFilters(): Record<Facet, string[]> {
-  return { area: [], status: [], implementation: [], coverage: [], tag: [], component: [], level: [] }
+  return { area: [], status: [], implementation: [], coverage: [], tag: [], component: [], level: [], testStatus: [] }
 }
 
 export function parseListState(search: string): ListState {
@@ -63,9 +65,11 @@ export function serializeListState(state: ListState): string {
 }
 
 /**
- * The values a requirement has for a facet. A requirement with no tests has the level "untested".
+ * The values a requirement has for a facet. A requirement with no tests has the level and the test
+ * status "untested".
  * Coverage and implementation come from the index's trace, and is empty when the server was not given checkouts.
  */
+// SpecAI: UI-002
 export function facetValues(req: IndexedRequirement, facet: Facet, index?: SpecIndex): string[] {
   switch (facet) {
     case 'coverage': {
@@ -88,6 +92,10 @@ export function facetValues(req: IndexedRequirement, facet: Facet, index?: SpecI
       const levels = [...new Set((req.tests ?? []).map((t) => t.level))]
       return levels.length > 0 ? levels : ['untested']
     }
+    case 'testStatus': {
+      const statuses = [...new Set((req.tests ?? []).map((t) => t.status))]
+      return statuses.length > 0 ? statuses : ['untested']
+    }
   }
 }
 
@@ -105,6 +113,8 @@ function fixedValues(index: SpecIndex, facet: Facet): string[] {
       return statusOrder
     case 'level':
       return levelOrder
+    case 'testStatus':
+      return testStatusOrder
     case 'coverage':
       return index.trace ? coverageOrder : []
     case 'implementation':
@@ -168,6 +178,7 @@ function sortValues(index: SpecIndex, facet: Facet, values: string[]): string[] 
     facet === 'area' ? rank(index.areas.map((a) => a.folder))
     : facet === 'status' ? rank(statusOrder)
     : facet === 'level' ? rank(levelOrder)
+    : facet === 'testStatus' ? rank(testStatusOrder)
     : facet === 'coverage' ? rank(coverageOrder)
     : facet === 'implementation' ? rank(implementationOrder)
     : facet === 'component' ? rank((index.config?.components ?? []).map((c) => c.name))
@@ -179,7 +190,8 @@ export function valueLabel(index: SpecIndex, facet: Facet, value: string): strin
   if (facet === 'area') return index.areas.find((a) => a.folder === value)?.name ?? value
   if (facet === 'coverage') return coverageLabels[value] ?? value
   if (facet === 'implementation') return implementationLabels[value] ?? value
-  if (facet === 'level') return value === 'e2e' ? 'End to end' : value === 'untested' ? 'No tests' : value[0].toUpperCase() + value.slice(1)
-  if (facet === 'status') return value[0].toUpperCase() + value.slice(1)
+  if ((facet === 'level' || facet === 'testStatus') && value === 'untested') return 'No tests'
+  if (facet === 'level') return value === 'e2e' ? 'End to end' : value[0].toUpperCase() + value.slice(1)
+  if (facet === 'status' || facet === 'testStatus') return value[0].toUpperCase() + value.slice(1)
   return value
 }
