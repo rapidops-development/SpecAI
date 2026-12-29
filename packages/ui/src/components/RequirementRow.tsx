@@ -1,4 +1,5 @@
 import { implementationLabels } from '../lib/filters.ts'
+import { retired } from '../lib/visibility.ts'
 import { Link, paths } from '../router.tsx'
 import { useSpec } from './SpecContext.tsx'
 import type { IndexedRequirement } from '../types.ts'
@@ -26,7 +27,7 @@ export function RequirementRow({ req, list = '' }: { req: IndexedRequirement; li
           <Status status={req.status} />
           <span className={`text-xs ${trace && tests > 0 && linked < tests ? 'text-warn' : 'text-muted'}`}>{testText}</span>
           {trace?.implementation && trace.implementation[req.id] !== 'implemented' && (
-            <span className={`text-xs ${trace.implementation[req.id] === 'unimplemented' ? 'text-warn' : 'text-muted'}`}>{implementationLabels[trace.implementation[req.id]]}</span>
+            <span className={`text-xs ${trace.implementation[req.id] === 'unimplemented' && !retired(req) ? 'text-warn' : 'text-muted'}`}>{implementationLabels[trace.implementation[req.id]]}</span>
           )}
         </span>
       </Link>

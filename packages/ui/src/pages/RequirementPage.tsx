@@ -15,6 +15,7 @@ import { coverageLabels, implementationLabels } from '../lib/filters.ts'
 import { issueHref } from '../lib/issues.ts'
 import { createSearch } from '../lib/search.ts'
 import { neighbours } from '../lib/sequence.ts'
+import { retired } from '../lib/visibility.ts'
 import { useShowRetired } from '../components/ShowRetired.tsx'
 import type { IndexedRequirement, TestDefinition } from '../types.ts'
 
@@ -197,12 +198,13 @@ function TestCard({ req, test }: { req: IndexedRequirement; test: TestDefinition
 /**
  * Where code names this requirement in an implementation annotation, when the server scanned the
  * component checkouts. Implemented by is a different fact from tested by, so it has its own section.
+ * Left out when no code names a deprecated or removed requirement, which needs none.
  */
 // SpecAI: UI-019
 export function Implementation({ req }: { req: IndexedRequirement }) {
   const { index } = useSpec()
   const places = index.trace?.implementations?.[req.id]
-  if (!places) return null
+  if (!places || (places.length === 0 && retired(req))) return null
   return (
     <section className="mt-10">
       <h2 className="font-serif text-lg font-semibold">
